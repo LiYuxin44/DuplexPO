@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="static/css/style.css?v=44">
+    <link rel="stylesheet" href="static/css/style.css?v=45">
 </head>
 <body>
     <main class="app">
@@ -23,10 +23,16 @@
 
         <header class="topbar hero">
             <div class="hero-main">
+                <p class="eyebrow">DuplexPO &middot; NeurIPS 2026</p>
                 <h1>
                     <span class="title-line">Decoupling Conversational Dynamics in Full-Duplex</span>
                     <span class="title-line">Spoken Models through Reinforcement Learning</span>
                 </h1>
+                <p class="hero-links">
+                    <a href="https://arxiv.org/abs/2607.07148" target="_blank" rel="noopener">Paper (arXiv)</a>
+                    <a href="https://github.com/LiYuxin44/DuplexPO_official" target="_blank" rel="noopener">Code (GitHub)</a>
+                    <a href="#audioExamples">Audio examples</a>
+                </p>
             </div>
         </header>
 
@@ -55,7 +61,7 @@
 
         <section class="abstract-section section-block" id="abstract" aria-label="Abstract">
             <div class="abstract-content">
-                <p>Recent <strong>full-duplex spoken dialogue models</strong> have demonstrated compelling progress toward human-like interaction, enabling agents to respond with low latency, produce backchannels, and handle user barge-ins. Yet these improvements in conversational dynamics often come with weaker reasoning and instruction-following abilities, revealing a potential tension between interactive dynamics and intelligence capability. In this paper, we argue that such an <strong>intelligence&ndash;dynamics trade-off is not fundamental</strong>: conversational dynamics can instead be learned as a separate real-time decision policy from human dialogue data. To this end, we propose <strong>DuplexPO</strong>, a reinforcement learning (RL) framework that <strong>decouples when to speak from what to say</strong>. It preserves the semantic response capability of an instruction-tuned assistant, while optimizing its temporal interaction behavior over selected high-impact windows from long human conversations. To quantitatively optimize these dynamics, we formulate the <strong>Factorized Conversational Dynamics Reward (FCDR)</strong> to enable fine-grained temporal credit assignment for turn initiation, backchanneling, yielding, and regularized participation. The policy is then optimized with a <strong>GRPO-style objective</strong>. Experiments show that DuplexPO substantially improves <strong>timely backchannels, smooth turn-taking, and barge-in handling</strong>, while maintaining strong reasoning and instruction-following performance. Moreover, improvements in dynamics-oriented metrics are reflected in better user experience, suggesting that optimizing conversational timing as a standalone objective can promote more natural full-duplex interaction.</p>
+                <p>Recent <strong>full-duplex spoken dialogue models</strong> have demonstrated compelling progress toward human-like interaction, enabling agents to respond with low latency, produce backchannels, and handle user barge-ins. Yet these improvements in conversational dynamics often come with weaker reasoning and instruction-following abilities, revealing a potential tension between interactive dynamics and intelligence capability. In this paper, we argue that such an <strong>intelligence&ndash;dynamics trade-off is not fundamental</strong>: conversational dynamics can instead be optimized as a distinct objective, within the same model, using human dialogue data. To this end, we propose <strong>DuplexPO</strong>, a reinforcement learning (RL) framework that <strong>decouples when to speak from what to say</strong>. It preserves the semantic response capability of an instruction-tuned assistant, while optimizing its temporal interaction behavior over selected high-impact windows from long human conversations. To quantitatively optimize these dynamics, we formulate the <strong>Factorized Conversational Dynamics Reward (FCDR)</strong> to enable fine-grained temporal credit assignment for turn initiation, backchanneling, and termination. The policy is then optimized with a <strong>GRPO-style objective</strong>. Experiments show that DuplexPO substantially improves <strong>timely backchannels, smooth turn-taking, and barge-in handling</strong>, while maintaining strong reasoning and instruction-following performance. Moreover, improvements in dynamics-oriented metrics are reflected in better user experience, suggesting that optimizing conversational timing as a standalone objective can promote more natural full-duplex interaction.</p>
             </div>
         </section>
 
@@ -340,7 +346,8 @@
         <section class="case-stack" id="caseStack" aria-label="Demo cases"></section>
 
         <footer class="footer">
-            <span>Authors: Yuxin Li, Donghang Wu, Guan-Ting Lin, Hung-yi Lee, Chenwei Qin, Chen Chen, Zhehuai Chen</span>
+            <span>Authors: Yuxin Li, Donghang Wu, Guan-Ting Lin, Hung-yi Lee, Chengwei Qin, Zhehuai Chen, Chen Chen</span>
+            <span><a href="https://arxiv.org/abs/2607.07148" target="_blank" rel="noopener">Paper</a> &middot; <a href="https://github.com/LiYuxin44/DuplexPO_official" target="_blank" rel="noopener">Code</a></span>
             <span>Contact: <a href="mailto:yuxin.li@ntu.edu.sg">yuxin.li@ntu.edu.sg</a></span>
         </footer>
     </main>

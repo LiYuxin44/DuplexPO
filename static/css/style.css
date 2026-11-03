@@ -5018,3 +5018,33 @@ h1 {
         justify-content: flex-end;
     }
 }
+
+/* Hero resource links (paper, code, audio) */
+.hero-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 4px 0 0;
+}
+
+.hero-links a {
+    padding: 7px 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.hero-links a:hover {
+    border-color: var(--accent);
+    background: rgba(22, 136, 93, 0.06);
+}
+
+.footer {
+    flex-wrap: wrap;
+}
