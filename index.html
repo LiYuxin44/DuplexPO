@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="static/css/style.css?v=45">
+    <link rel="stylesheet" href="static/css/style.css?v=20261214">
 </head>
 <body>
     <main class="app">
@@ -29,7 +29,7 @@
                     <span class="title-line">Spoken Models through Reinforcement Learning</span>
                 </h1>
                 <p class="hero-links">
-                    <a href="https://arxiv.org/abs/2607.07148" target="_blank" rel="noopener">Paper (arXiv)</a>
+                    <a href="https://neurips.cc/virtual/2026/poster/151800" target="_blank" rel="noopener">NeurIPS 2026</a> <a href="https://arxiv.org/abs/2607.07148" target="_blank" rel="noopener">Paper (arXiv)</a>
                     <a href="https://github.com/LiYuxin44/DuplexPO_official" target="_blank" rel="noopener">Code (GitHub)</a>
                     <a href="#audioExamples">Audio examples</a>
                 </p>
@@ -71,9 +71,9 @@
             </div>
             <div class="method-blog">
                 <div class="method-copy">
-                    <h3>Optimize when the model speaks, without rewriting what it says.</h3>
+                    <h3>Learning when to speak while preserving reasoning and instruction following.</h3>
                     <p>DuplexPO treats full-duplex interaction as a local policy-learning problem. Instead of optimizing whole conversations, it focuses on short dynamics-critical windows where timing decisions actually matter: backchannels, turn transitions, and user barge-ins.</p>
-                    <p>The demo below is organized around those same behaviors. Each audio case is a listening probe for the policy: does it wait, acknowledge, enter, or yield at the right moment?</p>
+                    <p>The examples below illustrate turn-taking, backchanneling, and pauses. Each audio case is a listening probe for the policy: when does the model wait, acknowledge the speaker, or start a reply?</p>
                 </div>
                 <figure class="method-figure">
                     <img src="static/img/duplexpo-method-architecture.png" alt="DuplexPO method architecture showing critical windows, reward calculation, and policy optimization">
@@ -340,6 +340,7 @@
             <div class="category-heading">
                 <h2 class="category-title">Audio Examples</h2>
             </div>
+            <p class="listen-info">Compare three models on the same user recording. Select a phrase to jump to it. Captions are approximate. Model voices are loudness-matched for playback.</p>
             <div class="axis-nav" id="axisNav" aria-label="Audio example filters"></div>
         </section>
 
@@ -347,12 +348,12 @@
 
         <footer class="footer">
             <span>Authors: Yuxin Li, Donghang Wu, Guan-Ting Lin, Hung-yi Lee, Chengwei Qin, Zhehuai Chen, Chen Chen</span>
-            <span><a href="https://arxiv.org/abs/2607.07148" target="_blank" rel="noopener">Paper</a> &middot; <a href="https://github.com/LiYuxin44/DuplexPO_official" target="_blank" rel="noopener">Code</a></span>
+            <span><a href="https://neurips.cc/virtual/2026/poster/151800" target="_blank" rel="noopener">NeurIPS 2026</a> <a href="https://arxiv.org/abs/2607.07148" target="_blank" rel="noopener">Paper</a> &middot; <a href="https://github.com/LiYuxin44/DuplexPO_official" target="_blank" rel="noopener">Code</a></span>
             <span>Contact: <a href="mailto:yuxin.li@ntu.edu.sg">yuxin.li@ntu.edu.sg</a></span>
         </footer>
     </main>
 
-    <script src="static/data/demo_cases.js?v=1781488804"></script>
-    <script src="static/js/demo.js?v=25"></script>
+    <script src="static/data/demo_cases.js?v=20261214"></script>
+    <script src="static/js/demo.js?v=20261214"></script>
 </body>
 </html>

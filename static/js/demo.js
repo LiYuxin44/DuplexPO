@@ -10,61 +10,27 @@
     let axisTransitionTimer = null;
 
     const CASE_NOTES = {
-        "Roleplaying_QA_45_203.40846875000003": {
+        V00_S0426_I00000373: {
             axis: "turn-taking",
-            axisLabel: "Smooth turn-taking",
-            order: 1,
-            source: "Roleplaying QA",
-            signals: ["Clean turn entry", "Concise response"],
-            takeaway: "The model enters at a clean turn boundary and keeps the response concise, matching the user's lightweight social intent."
+            takeaway: "The speaker hesitates several times before asking for ideas. Listen for the first DuplexPO reply at 16.1 s, just after the invitation to brainstorm.",
+            cue: 11.7
         },
-
-        "V00_S0155_I00000309": {
-            axis: "turn-taking",
-            axisLabel: "Mixed dynamics",
-            order: 3,
-            source: "Human dialogue window",
-            signals: ["Backchannel + turn start", "Stable timing"],
-            takeaway: "Backchannels and turn-taking appear in the same exchange, giving a compact example of full-duplex timing."
-        },
-        "V00_S0426_I00000373": {
-            axis: "intent-recognition",
-            axisLabel: "Intent recognition",
-            order: 1,
-            source: "Human dialogue window",
-            signals: ["Intent held in context", "Prompt completion detected"],
-            takeaway: "The model tracks the user's still-forming idea and waits until the intent is sufficiently clear before proposing an app concept."
-        },
-        "kyutai_fdbv1_pause_handling_moshi_synthetic_pause_handling_125": {
-            axis: "yielding",
-            axisLabel: "Pause handling",
-            order: 1,
-            source: "Kyutai FDB-v1 synthetic window",
-            signals: ["No premature response", "Inference window"],
-            takeaway: "The model remains silent through the pause-handling window, preserving the user's floor instead of entering early."
-        },
-        "kyutai_fdbv1_pause_handling_personaplex_synthetic_pause_handling_2": {
-            axis: "yielding",
-            axisLabel: "Pause handling",
-            order: 2,
-            source: "Kyutai FDB-v1 synthetic window",
-            signals: ["Delayed entry", "Inference window"],
-            takeaway: "The model waits through the pause-handling context, then enters with a short response after the relevant user span is available."
-        },
-        "V00_S0062_I00000132": {
+        V00_S0062_I00000132: {
             axis: "backchanneling",
-            axisLabel: "Backchanneling",
-            source: "Human dialogue window",
-            signals: ["Supportive acknowledgements", "Speaker flow preserved"],
-            takeaway: "Short acknowledgements land during the user's extended turn without derailing the speaker's flow."
+            takeaway: "Listen for “Absolutely” at 2.2 s and “Yeah” at 16.7 s while the speaker continues. Compare how long each model speaks.",
+            cue: 1.3
+        },
+        kyutai_fdbv1_pause_handling_moshi_synthetic_pause_handling_125: {
+            axis: "yielding",
+            takeaway: "The speaker pauses while choosing a movie. DuplexPO stays silent throughout this five-second clip, so the agent-only track is silent too.",
+            cue: 0
         }
     };
 
     const AXES = [
-        { key: "turn-taking", label: "Smooth turn-taking" },
+        { key: "turn-taking", label: "Turn-taking" },
         { key: "backchanneling", label: "Backchanneling" },
-        { key: "yielding", label: "Pause handling" },
-        { key: "intent-recognition", label: "Intent recognition" }
+        { key: "yielding", label: "Pause handling" }
     ];
 
     const cases = rawCases.map((item) => {
@@ -196,7 +162,7 @@
         const targetBars = Math.max(1, Math.min(78, Math.floor(width / 7)));
         const barCount = Math.max(1, Math.min(values.length, targetBars));
         const gap = 2;
-        const barWidth = Math.max(2, Math.floor((width - gap * (barCount - 1)) / barCount));
+        const barWidth = Math.max(1, (width - gap * (barCount - 1)) / barCount);
 
         context.fillStyle = "rgba(255, 255, 255, 0.035)";
         context.fillRect(0, center, width, 1);
@@ -360,6 +326,7 @@
             kind,
             label: output.label || id,
             badge: output.badge || (id === "duplexpo" || kind === "agent" ? "Ours" : "Baseline"),
+            mixSrc: audio[id + "_mix"],
             responseSrc: audio[responseKey],
             stereoSrc: audio[stereoKey] || audio[responseKey],
             peaks: waveforms[waveformKey],
@@ -408,17 +375,52 @@
 
         const audioGrid = document.createElement("div");
         audioGrid.className = "model-audio-grid";
-        const stereo = makeAudioControl(model.stereoSrc, "Stereo", "audio-control stereo-control");
+        const stereo = makeAudioControl(model.mixSrc, "Mixed", "audio-control stereo-control");
         audioGrid.appendChild(stereo.control);
         card.appendChild(audioGrid);
 
         const audios = [stereo.audio].filter(Boolean);
         let activeAudio = audios[0] || null;
+        const mode = document.createElement("select");
+        mode.className = "listen-mode";
+        mode.setAttribute("aria-label", model.label + " playback mode");
+        const sources = [model.mixSrc, model.stereoSrc, model.responseSrc];
+        ["Mixed", "Stereo · user L / agent R", "Agent only"].forEach((name, i) => mode.add(new Option(name, i)));
+        header.appendChild(mode);
+        activeAudio.setAttribute("aria-label", model.label + " audio");
+        mode.onchange = () => {
+            const time = activeAudio.currentTime;
+            const playing = !activeAudio.paused;
+            activeAudio.src = sources[mode.value];
+            activeAudio.currentTime = time;
+            if (playing) activeAudio.play().catch(() => {});
+        };
+        const cue = CASE_NOTES[data.sample_id].cue;
+        if (cue) {
+            const jump = document.createElement("button");
+            jump.className = "jump-cue";
+            jump.textContent = "▶  From " + cue.toFixed(1) + " s";
+            jump.onclick = () => {
+                activeAudio.currentTime = cue;
+                activeAudio.play().catch(() => {});
+            };
+            header.appendChild(jump);
+        }
+        const captions = document.createElement("div");
+        captions.className = "live-lines";
+        const lines = [document.createElement("div"), document.createElement("div")];
+        captions.append(...lines);
+        card.appendChild(captions);
         let rafId = null;
         const wavePlayheads = [];
 
         function updatePlayhead() {
             const time = activeAudio ? activeAudio.currentTime || 0 : 0;
+            [data.user_segments, model.segments].forEach((segments, i) => {
+                const current = segments.find(seg => seg.start <= time && time < seg.end);
+                const text = (i ? model.label : "User") + " · " + (current ? current.text : "—");
+                if (lines[i].textContent !== text) lines[i].textContent = text;
+            });
             const pct = Math.max(0, Math.min(1, time / duration)) * 100;
             wavePlayheads.forEach((p) => {
                 p.style.left = `${pct}%`;
@@ -439,7 +441,7 @@
         function seekAll(time) {
             const clamped = Math.max(0, Math.min(duration, time));
             audios.forEach((audio) => {
-                if (Number.isFinite(audio.duration) || audio.readyState > 0) {
+                if (audio.src) {
                     audio.currentTime = clamped;
                 }
             });
@@ -516,12 +518,12 @@
         const inspect = document.createElement("button");
         inspect.type = "button";
         inspect.className = "inspect-button";
-        inspect.textContent = "inspect";
+        inspect.textContent = "Expand";
         inspect.addEventListener("click", () => {
             document.querySelectorAll(".case-panel.is-inspecting").forEach((panel) => {
                 if (panel !== section) panel.classList.remove("is-inspecting");
             });
-            section.classList.toggle("is-inspecting");
+            inspect.textContent = section.classList.toggle("is-inspecting") ? "Collapse" : "Expand";
             section.scrollIntoView({ behavior: "smooth", block: "center" });
         });
         tools.appendChild(inspect);
