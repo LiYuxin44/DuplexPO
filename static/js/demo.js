@@ -17,7 +17,7 @@
         },
         V00_S0062_I00000132: {
             axis: "backchanneling",
-            takeaway: "Listen for “Absolutely” at 2.2 s and “Yeah” at 16.7 s while the speaker continues. Compare how long each model speaks.",
+            takeaway: "Listen for “Absolutely” at 2.2 s and “Yeah” at 16.7 s while the speaker continues. Compare how long each model slevels.",
             cue: 1.3
         },
         kyutai_fdbv1_pause_handling_moshi_synthetic_pause_handling_125: {
@@ -139,7 +139,7 @@
         }
     }
 
-    function drawWaveform(canvas, peaks, color) {
+    function drawWaveform(canvas, levels, color) {
         const rect = canvas.getBoundingClientRect();
         const width = Math.max(1, Math.round(rect.width));
         const height = Math.max(1, Math.round(rect.height));
@@ -150,41 +150,33 @@
         const context = canvas.getContext("2d");
         context.setTransform(dpr, 0, 0, dpr, 0, 0);
         context.clearRect(0, 0, width, height);
-        const values = Array.isArray(peaks) && peaks.length ? peaks : [0];
-        const sorted = values
-            .map((value) => Math.max(0, Number(value) || 0))
-            .filter((value) => value > 0)
-            .sort((left, right) => left - right);
-        const reference = sorted.length
-            ? Math.max(0.004, sorted[Math.floor(sorted.length * 0.9)])
-            : 1;
+        const values = Array.isArray(levels) && levels.length ? levels : [0];
+        // One scale for every track. Keep short acknowledgements visible even on narrow screens.
+        const floorDb = -50;
         const center = height / 2;
-        const targetBars = Math.max(1, Math.min(78, Math.floor(width / 7)));
-        const barCount = Math.max(1, Math.min(values.length, targetBars));
-        const gap = 2;
-        const barWidth = Math.max(1, (width - gap * (barCount - 1)) / barCount);
-
-        context.fillStyle = "rgba(255, 255, 255, 0.035)";
-        context.fillRect(0, center, width, 1);
+        const barCount = Math.min(values.length, Math.max(1, Math.floor(width / 3)));
+        const step = width / barCount;
+        context.fillStyle = "rgba(255, 255, 255, 0.16)";
+        context.fillRect(0, Math.floor(center), width, 1);
         context.fillStyle = color;
 
-        for (let index = 0; index < barCount; index += 1) {
-            const start = Math.floor(index * values.length / barCount);
-            const end = Math.max(start + 1, Math.floor((index + 1) * values.length / barCount));
-            const peak = values.slice(start, end).reduce((max, value) => Math.max(max, Number(value) || 0), 0);
-            const rawAmplitude = Math.max(0, Number(peak) || 0);
-            const amplitude = Math.pow(Math.min(1, rawAmplitude / reference), 0.46);
-            const barHeight = rawAmplitude > 0
-                ? Math.max(2, amplitude * (height - 6))
-                : 1;
-            const x = index * (barWidth + gap);
-            context.globalAlpha = 0.22 + Math.min(0.58, amplitude * 0.58);
-            context.fillRect(x, center - barHeight / 2, barWidth, barHeight);
+        for (let i = 0; i < barCount; i++) {
+            const start = Math.floor(i * values.length / barCount);
+            const end = Math.floor((i + 1) * values.length / barCount);
+            // Maximum 20 ms RMS in the time bin, never the instantaneous sample peak.
+            let rms = 0;
+            for (let j = start; j < end; j++) rms = Math.max(rms, values[j]);
+            const db = 20 * Math.log10(rms);
+            if (!(db > floorDb)) continue;
+            const fraction = Math.min(1, (db - floorDb) / -floorDb);
+            const barHeight = fraction * Math.max(1, height - 2);
+            context.globalAlpha = 0.55 + 0.45 * fraction;
+            context.fillRect(i * step, center - barHeight / 2, Math.max(1, step - 1), barHeight);
         }
         context.globalAlpha = 1;
     }
 
-    function makeWaveRow(label, kind, peaks, duration, seekAll) {
+    function makeWaveRow(label, kind, levels, duration, seekAll) {
         const row = document.createElement("div");
         row.className = "timeline-row wave-row";
 
@@ -216,7 +208,7 @@
         const accent = accentForKind(kind);
 
         renderers.push(() => {
-            drawWaveform(canvas, peaks, accent);
+            drawWaveform(canvas, levels, accent);
         });
         return { row, track, playhead: innerPlayhead };
     }
@@ -329,7 +321,7 @@
             mixSrc: audio[id + "_mix"],
             responseSrc: audio[responseKey],
             stereoSrc: audio[stereoKey] || audio[responseKey],
-            peaks: waveforms[waveformKey],
+            levels: waveforms[waveformKey],
             segments: data[segmentsKey] || [],
             text: data[textKey] || ""
         };
@@ -341,7 +333,7 @@
             : defaultModelOutputs(data);
         return outputs
             .map((output) => resolveModelOutput(data, output))
-            .filter((output) => output.responseSrc || output.stereoSrc || (Array.isArray(output.peaks) && output.peaks.length));
+            .filter((output) => output.responseSrc || output.stereoSrc || (Array.isArray(output.levels) && output.levels.length));
     }
 
     function attachAudioSync(audios, onPlay, onUpdate) {
@@ -467,7 +459,7 @@
         canvas.className = "timeline-canvas";
 
         const userWave = makeWaveRow("User", "user", data.waveforms && data.waveforms.user, duration, seekAll);
-        const modelWave = makeWaveRow("Agent", model.kind, model.peaks, duration, seekAll);
+        const modelWave = makeWaveRow("Agent", model.kind, model.levels, duration, seekAll);
         wavePlayheads.push(userWave.playhead, modelWave.playhead);
 
         canvas.appendChild(makeRulerRow(duration));
